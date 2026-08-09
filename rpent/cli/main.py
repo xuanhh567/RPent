@@ -127,6 +127,9 @@ def _build_argparser() -> argparse.ArgumentParser:
     ap.add_argument("--dashboard-language", choices=["en", "zh-cn"], default="en",
                     help="Dashboard UI language. 'zh-cn' serves the Chinese "
                          "translation; defaults to English.")
+    ap.add_argument("--save-action-videos", action="store_true",
+                    help="Record one clip per primitive step under "
+                         "action_videos/ (auto-enabled with --dashboard).")
     ap.add_argument("--verbose", action="store_true",
                     help="Enable DEBUG-level logging for stdout and the run.log "
                          "file. Defaults to INFO when not set.")
@@ -222,6 +225,7 @@ def main() -> int:
         primitives_kwargs=primitives_kwargs,
         video_path=str(Path(output_dir) / "episode.mp4"),
         dashboard_events=dashboard_events,
+        save_action_videos=args.save_action_videos,
     )
 
     # --- agent loop --------------------------------------------------------
