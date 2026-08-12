@@ -111,6 +111,12 @@ class PiPlanner:
             self._timeout_s,
         )
         started = time.time()
+        tools = toolkit.get_tools_spec()
+        invocation_hashes = {
+            "system_prompt_sha256": _sha256_text(system_prompt),
+            "user_message_sha256": _sha256_text(user_message),
+            "tool_schema_sha256": _sha256_json(tools),
+        }
         client = PiBridgeClient(
             command=self._bridge_command,
             output_dir=self._output_dir,
@@ -120,7 +126,7 @@ class PiPlanner:
             terminal = client.run(
                 system_prompt=system_prompt,
                 user_message=user_message,
-                tools=toolkit.get_tools_spec(),
+                tools=tools,
                 provider=self._provider,
                 model=self._model,
                 base_url=self._base_url,
@@ -141,6 +147,7 @@ class PiPlanner:
                 "thinking_level": self._thinking_level,
                 "elapsed_s": elapsed,
                 "config_path": str(self._config_path),
+                **invocation_hashes,
             }
             stats["run_manifest_path"] = str(
                 self._write_run_manifest(stats=stats, error=str(exc))
@@ -164,6 +171,7 @@ class PiPlanner:
                 "context_window": self._context_window,
                 "elapsed_s": round(time.time() - started, 1),
                 "config_path": str(self._config_path),
+                **invocation_hashes,
             }
         )
         stats["run_manifest_path"] = str(
@@ -233,6 +241,11 @@ class PiPlanner:
             "config": {
                 "path": str(self._config_path),
                 "sha256": _sha256_file(self._config_path),
+            },
+            "invocation": {
+                "system_prompt_sha256": stats.get("system_prompt_sha256"),
+                "user_message_sha256": stats.get("user_message_sha256"),
+                "tool_schema_sha256": stats.get("tool_schema_sha256"),
             },
             "runtime": {
                 "python": platform.python_version(),
@@ -340,6 +353,20 @@ def _sha256_file(path: Path) -> str:
         for chunk in iter(lambda: source.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _sha256_text(value: str) -> str:
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def _sha256_json(value: Any) -> str:
+    encoded = json.dumps(
+        value,
+        ensure_ascii=True,
+        separators=(",", ":"),
+        sort_keys=True,
+    ).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
 
 
 def _package_version(name: str) -> str | None:

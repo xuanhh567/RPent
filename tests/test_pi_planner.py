@@ -159,7 +159,16 @@ class PiPlannerTest(unittest.TestCase):
             self.assertEqual(result.finish_result["status"], "success")
             self.assertIsNone(result.error)
             self.assertEqual(result.stats["context_window"], 4096)
+            self.assertEqual(len(result.stats["system_prompt_sha256"]), 64)
+            self.assertEqual(len(result.stats["user_message_sha256"]), 64)
+            self.assertEqual(len(result.stats["tool_schema_sha256"]), 64)
             self.assertTrue(Path(result.stats["run_manifest_path"]).is_file())
+            manifest = Path(result.stats["run_manifest_path"]).read_text(
+                encoding="utf-8"
+            )
+            self.assertIn('"system_prompt_sha256"', manifest)
+            self.assertIn('"user_message_sha256"', manifest)
+            self.assertIn('"tool_schema_sha256"', manifest)
 
     @unittest.skipUnless(
         os.environ.get("RPENT_PI_NODE_BRIDGE"),
@@ -198,6 +207,7 @@ class PiPlannerTest(unittest.TestCase):
             )
             self.assertIn('"model": "scripted"', manifest)
             self.assertIn('"thinking_level": "off"', manifest)
+            self.assertIn('"tool_schema_sha256"', manifest)
 
 
 if __name__ == "__main__":
