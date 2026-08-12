@@ -66,6 +66,7 @@ class PiPlanner:
         self._faux_responses = _optional_faux_responses(self._config)
         if self._faux_responses is not None and self._provider != "faux":
             raise ValueError("planner.faux_responses is only valid for provider 'faux'")
+        self._no_images = bool(self._config.get("no_images", False))
         self._bridge_command = bridge_command
         self._dashboard_events = dashboard_events
 
@@ -135,6 +136,7 @@ class PiPlanner:
                 max_turns=max_turns,
                 context_window=self._context_window,
                 faux_responses=self._faux_responses,
+                no_images=self._no_images,
                 execute_tool=toolkit.execute_tool,
                 cancel_active_and_wait=toolkit.cancel_active_and_wait,
             )
