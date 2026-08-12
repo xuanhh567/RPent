@@ -18,6 +18,7 @@
             <option value="claude_code" selected>claude_code</option>
             <option value="codex">codex</option>
             <option value="api">api</option>
+            <option value="pi">pi</option>
           </select>
         </div>
         <div class="lfield">
@@ -43,6 +44,26 @@
         <div class="lfield" data-planner="claude_code">
           <label for="f-claude-code-max-budget-usd" data-i18n="claudeBudget">Claude Code budget USD</label>
           <input type="number" id="f-claude-code-max-budget-usd" min="0" step="0.01" placeholder="MAX_BUDGET_USD" />
+        </div>
+        <div class="lfield full" data-planner="pi">
+          <label for="f-pi-config">Pi config</label>
+          <input type="text" id="f-pi-config" placeholder="/path/to/config.yaml" />
+        </div>
+        <div class="lfield" data-planner="pi">
+          <label for="f-pi-thinking-level">Pi thinking level</label>
+          <select id="f-pi-thinking-level">
+            <option value="off">off</option>
+            <option value="minimal">minimal</option>
+            <option value="low">low</option>
+            <option value="medium">medium</option>
+            <option value="high">high</option>
+            <option value="xhigh">xhigh</option>
+            <option value="max">max</option>
+          </select>
+        </div>
+        <div class="lfield full" data-planner="pi">
+          <label for="f-pi-bridge-command">Pi bridge command</label>
+          <input type="text" id="f-pi-bridge-command" placeholder="node /path/to/dist/src/main.js" />
         </div>
         <div class="lfield">
           <label for="f-planner-timeout-s" data-i18n="plannerTimeout">Planner timeout s</label>

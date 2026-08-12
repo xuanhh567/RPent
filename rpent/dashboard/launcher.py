@@ -15,6 +15,9 @@ def defaults_from_args(args: Any) -> dict[str, Any]:
         "max-episode-steps": args.max_episode_steps,
         "planner-timeout-s": args.planner_timeout_s,
         "claude-code-max-budget-usd": args.claude_code_max_budget_usd,
+        "pi-config": args.pi_config,
+        "pi-thinking-level": args.pi_thinking_level,
+        "pi-bridge-command": args.pi_bridge_command,
         "no-images": args.no_images,
     }
 
@@ -29,6 +32,9 @@ def apply_to_args(args: Any, payload: dict[str, Any]) -> None:
     timeout = payload.get("planner-timeout-s")
     args.planner_timeout_s = None if timeout in ("", None) else int(timeout)
     args.no_images = bool(payload.get("no-images", False))
+    args.pi_config = payload.get("pi-config") or None
+    args.pi_thinking_level = payload.get("pi-thinking-level") or None
+    args.pi_bridge_command = payload.get("pi-bridge-command") or None
     if args.planner == "claude_code":
         budget = payload.get("claude-code-max-budget-usd")
         args.claude_code_max_budget_usd = (

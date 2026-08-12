@@ -168,6 +168,9 @@ def _run_dashboard_task(
                 max_tokens=args.max_tokens,
                 planner_timeout_s=args.planner_timeout_s,
                 claude_code_max_budget_usd=args.claude_code_max_budget_usd,
+                pi_config=args.pi_config,
+                pi_thinking_level=args.pi_thinking_level,
+                pi_bridge_command=args.pi_bridge_command,
                 dashboard_events=state,
                 no_images=args.no_images,
             )

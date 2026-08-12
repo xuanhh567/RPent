@@ -91,12 +91,12 @@ def _build_argparser() -> argparse.ArgumentParser:
 
     # models
     ap.add_argument("--planner", default="api",
-                    choices=["api", "claude_code", "codex"],
-                    help="LLM backend: api | claude_code | codex.")
+                    choices=["api", "claude_code", "codex", "pi"],
+                    help="LLM backend: api | claude_code | codex | pi.")
     ap.add_argument("--model", default=None,
                     help="Model id. For the 'api' planner, prefix the provider "
                          "(e.g. anthropic:claude-opus-4-8, openai:gpt-5.5, "
-                         "openai-chat:glm-5.2). For claude_code/codex this "
+                         "openai-chat:glm-5.2). For claude_code/codex/pi this "
                          "overrides the backend default model.")
     ap.add_argument("--base-url", default=None,
                     help="API base URL. Defaults to the selected backend's base URL env var.")
@@ -108,13 +108,21 @@ def _build_argparser() -> argparse.ArgumentParser:
                          "(e.g. 400 \"message type 'image_url' is not supported\"); "
                          "read_image then returns the file path with a notice.")
     ap.add_argument("--planner-timeout-s", type=int, default=None,
-                    help="Wall-clock cap for api/claude_code/codex planner runs. "
+                    help="Wall-clock cap for api/claude_code/codex/pi planner runs. "
                          "Terminal interactive API/Claude sessions are exempt. "
                          "Defaults to CODEX_TIMEOUT_S (codex only), "
                          "CELL_TIMEOUT_S, or 1200.")
     ap.add_argument("--claude-code-max-budget-usd", type=float, default=None,
                     help="Budget passed to claude -p --max-budget-usd. "
                          "Defaults to MAX_BUDGET_USD env or 10.")
+    ap.add_argument("--pi-config", default=None,
+                    help="Versioned experiment YAML used to freeze Pi settings.")
+    ap.add_argument("--pi-thinking-level", default=None,
+                    choices=["off", "minimal", "low", "medium", "high", "xhigh", "max"],
+                    help="Pi thinking level; must match the versioned config.")
+    ap.add_argument("--pi-bridge-command", default=None,
+                    help="Command used to start the RPent/Pi Node bridge. "
+                         "Defaults to RPENT_PI_BRIDGE_COMMAND.")
 
     # other config
     ap.add_argument("--output-dir", default=None)
@@ -178,6 +186,9 @@ def main() -> int:
         max_tokens=args.max_tokens,
         planner_timeout_s=args.planner_timeout_s,
         claude_code_max_budget_usd=args.claude_code_max_budget_usd,
+        pi_config=args.pi_config,
+        pi_thinking_level=args.pi_thinking_level,
+        pi_bridge_command=args.pi_bridge_command,
         dashboard_events=dashboard_events,
         no_images=args.no_images,
     )

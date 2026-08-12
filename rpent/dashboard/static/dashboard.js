@@ -355,6 +355,7 @@ const MODEL_PRESETS = {
     "opus",
   ],
   codex: ["gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.3-codex"],
+  pi: ["qwen/qwen3.5-plus"],
   api: [
     "openai-chat:deepseek-v4-flash",
     "openai-chat:deepseek-v4-pro",
@@ -1305,6 +1306,9 @@ function showLauncher(defaults) {
   set("#f-max-episode-steps", d["max-episode-steps"]);
   set("#f-planner-timeout-s", d["planner-timeout-s"]);
   set("#f-claude-code-max-budget-usd", d["claude-code-max-budget-usd"]);
+  set("#f-pi-config", d["pi-config"]);
+  set("#f-pi-thinking-level", d["pi-thinking-level"] || "off");
+  set("#f-pi-bridge-command", d["pi-bridge-command"]);
   set("#f-cuda-device", d["cuda-device"]);
   $("#f-no-images").checked = Boolean(d["no-images"]);
   for (const name of Object.keys(launcherModelSelections)) {
@@ -1340,6 +1344,9 @@ function collectLaunchConfig() {
     "planner-timeout-s": numOrNull("#f-planner-timeout-s"),
     "no-images": $("#f-no-images").checked,
     "cuda-device": $("#f-cuda-device").value.trim(),
+    "pi-config": $("#f-pi-config").value.trim(),
+    "pi-thinking-level": $("#f-pi-thinking-level").value,
+    "pi-bridge-command": $("#f-pi-bridge-command").value.trim(),
   };
   if (planner === "claude_code") {
     config["claude-code-max-budget-usd"] = numOrNull("#f-claude-code-max-budget-usd");
@@ -1367,6 +1374,10 @@ async function onRun() {
   ];
   if (config.planner === "api" && !/^[^:]+:.+$/.test(config.model)) {
     $("#launchStatus").textContent = copy.fieldRequired(copy.requiredFields.apiModel);
+    return;
+  }
+  if (config.planner === "pi" && (!config["pi-config"] || !config["pi-bridge-command"])) {
+    $("#launchStatus").textContent = "Pi config and bridge command are required.";
     return;
   }
   const badNum = requiredNums.find(([_, v]) => v == null || !Number.isFinite(v));

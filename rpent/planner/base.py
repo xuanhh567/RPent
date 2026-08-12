@@ -110,6 +110,9 @@ def build_planner(
     max_tokens: int = 8192,
     planner_timeout_s: int | None = None,
     claude_code_max_budget_usd: float | None = None,
+    pi_config: str | Path | None = None,
+    pi_thinking_level: str | None = None,
+    pi_bridge_command: str | None = None,
     dashboard_events: DashboardEventSink,
     no_images: bool = False,
 ):
@@ -198,5 +201,27 @@ def build_planner(
             extra_dirs=[str(get_memory_dir(env_name))],
             output_path=Path(output_dir) / f"codex_{recipe_tag}.txt",
             dashboard_events=dashboard_events,
+        )
+    if planner_type == "pi":
+        from rpent.planner.pi_agent import PiPlanner, default_bridge_command
+
+        if pi_config is None:
+            raise ValueError("the 'pi' planner requires --pi-config")
+        bridge_command = pi_bridge_command or default_bridge_command()
+        if not bridge_command:
+            raise ValueError(
+                "the 'pi' planner requires --pi-bridge-command or "
+                "RPENT_PI_BRIDGE_COMMAND"
+            )
+        return PiPlanner(
+            output_dir=output_dir,
+            config_path=pi_config,
+            bridge_command=bridge_command,
+            dashboard_events=dashboard_events,
+            model=model,
+            base_url=base_url,
+            thinking_level=pi_thinking_level,
+            max_tokens=max_tokens,
+            timeout_s=planner_timeout_s,
         )
     raise ValueError(f"unknown planner_type: {planner_type}")
